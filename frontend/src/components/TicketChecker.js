@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
+import jsQR from 'jsqr';
 
 const TicketChecker = () => {
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -354,6 +355,45 @@ const TicketChecker = () => {
     setShowScanModal(false);
   };
 
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!selectedEvent) {
+      alert('Please select an event first!');
+      e.target.value = null; // reset input
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        context.drawImage(img, 0, 0, img.width, img.height);
+        
+        const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height);
+        
+        if (code) {
+          processScannedData(code.data);
+        } else {
+          alert('Could not find a valid QR code in the image.');
+        }
+      };
+      img.onerror = () => alert('Failed to load image.');
+      img.src = event.target.result;
+    };
+    reader.onabort = () => alert('Upload aborted.');
+    reader.onerror = () => alert('Failed to read file.');
+    reader.readAsDataURL(file);
+
+    e.target.value = null; // reset input
+  };
+
   // Simulate receiving data from Bluetooth
   const simulateBluetoothScan = (bookingIndex) => {
     if (!selectedEvent || !selectedEvent.bookings[bookingIndex]) return;
@@ -587,6 +627,21 @@ const TicketChecker = () => {
               <div className="scan-actions-card">
                 <h3>Scan Ticket</h3>
                 
+                {/* Image Upload Input */}
+                <div className="scan-input-group" style={{ marginBottom: '15px' }}>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    id="qr-upload"
+                    style={{ display: 'none' }}
+                    onChange={handleImageUpload}
+                    disabled={scanning}
+                  />
+                  <label htmlFor="qr-upload" className="btn btn-primary scan-btn" style={{ width: '100%', display: 'block', textAlign: 'center', cursor: 'pointer' }}>
+                    {scanning ? '🔄 Validating...' : '📤 Upload QR Image'}
+                  </label>
+                </div>
+
                 {/* Manual QR Data Input (simulates Bluetooth transfer) */}
                 <div className="scan-input-group">
                   <textarea
