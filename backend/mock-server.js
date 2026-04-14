@@ -1036,12 +1036,235 @@ app.get('/api/analytics/dashboard', (req, res) => {
   res.json(dashboardData);
 });
 
+// ========== FORGOT PASSWORD OTP SYSTEM ==========
+let otpStore = {}; // { email: { otp, expiresAt, attempts } }
+
+// Send OTP for password reset
+app.post('/api/auth/forgot-password', (req, res) => {
+  const { email } = req.body;
+  
+  if (!email) {
+    return res.status(400).json({ message: 'Email is required' });
+  }
+
+  // Find user by email
+  const user = users.find(u => u.email === email);
+  if (!user) {
+    // Don't reveal whether email exists for security, but still return success
+    return res.json({ message: 'If an account exists with this email, an OTP has been sent.' });
+  }
+
+  // Generate 6-digit OTP
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const expiresAt = Date.now() + 5 * 60 * 1000; // 5 minutes
+
+  otpStore[email] = { otp, expiresAt, attempts: 0 };
+
+  // In production, this would send an email. For mock, we log it.
+  console.log(`\n========================================`);
+  console.log(`  OTP for ${email}: ${otp}`);
+  console.log(`  Expires in 5 minutes`);
+  console.log(`========================================\n`);
+
+  res.json({ 
+    message: 'OTP sent successfully to your email.',
+    // Include OTP in response for demo purposes (remove in production)
+    _demo_otp: otp
+  });
+});
+
+// Verify OTP
+app.post('/api/auth/verify-otp', (req, res) => {
+  const { email, otp } = req.body;
+
+  if (!email || !otp) {
+    return res.status(400).json({ message: 'Email and OTP are required' });
+  }
+
+  const stored = otpStore[email];
+  if (!stored) {
+    return res.status(400).json({ message: 'No OTP request found. Please request a new OTP.' });
+  }
+
+  if (Date.now() > stored.expiresAt) {
+    delete otpStore[email];
+    return res.status(400).json({ message: 'OTP has expired. Please request a new one.' });
+  }
+
+  stored.attempts++;
+  if (stored.attempts > 5) {
+    delete otpStore[email];
+    return res.status(429).json({ message: 'Too many attempts. Please request a new OTP.' });
+  }
+
+  if (stored.otp !== otp) {
+    return res.status(400).json({ message: `Invalid OTP. ${5 - stored.attempts} attempts remaining.` });
+  }
+
+  // OTP verified — generate a reset token
+  const resetToken = 'reset-' + Date.now() + '-' + Math.random().toString(36).substr(2);
+  otpStore[email].resetToken = resetToken;
+  otpStore[email].otpVerified = true;
+
+  res.json({ message: 'OTP verified successfully.', resetToken });
+});
+
+// Reset password
+app.post('/api/auth/reset-password', (req, res) => {
+  const { email, resetToken, newPassword } = req.body;
+
+  if (!email || !resetToken || !newPassword) {
+    return res.status(400).json({ message: 'Email, reset token, and new password are required.' });
+  }
+
+  if (newPassword.length < 6) {
+    return res.status(400).json({ message: 'Password must be at least 6 characters.' });
+  }
+
+  const stored = otpStore[email];
+  if (!stored || !stored.otpVerified || stored.resetToken !== resetToken) {
+    return res.status(400).json({ message: 'Invalid or expired reset session. Please start over.' });
+  }
+
+  // Find and update user password
+  const user = users.find(u => u.email === email);
+  if (!user) {
+    return res.status(404).json({ message: 'User not found.' });
+  }
+
+  user.password = newPassword;
+  delete otpStore[email]; // Clean up
+
+  console.log(`Password reset successful for ${email}`);
+
+  res.json({ message: 'Password has been reset successfully. You can now login with your new password.' });
+});
+
+
+// ========== TICKET CANCELLATION & REFUND ==========
+
+// Get refund policy info
+app.get('/api/refund-policy', (req, res) => {
+  res.json({
+    policies: [
+      { 
+        id: 1, 
+        window: '24+ hours before showtime', 
+        refundPercent: 100, 
+        description: 'Full refund — cancel anytime more than 24 hours before the show.' 
+      },
+      { 
+        id: 2, 
+        window: '4–24 hours before showtime', 
+        refundPercent: 50, 
+        description: '50% refund — partial refund for cancellations within 24 hours.' 
+      },
+      { 
+        id: 3, 
+        window: 'Less than 4 hours before showtime', 
+        refundPercent: 0, 
+        description: 'No refund — cancellation too close to showtime.' 
+      }
+    ],
+    note: 'Refunds are credited back to your MovieBook wallet within seconds.'
+  });
+});
+
+// Cancel a booking
+app.post('/api/bookings/cancel/:bookingId', (req, res) => {
+  const bookingId = parseInt(req.params.bookingId);
+  const booking = userBookings.find(b => b.id === bookingId);
+
+  if (!booking) {
+    return res.status(404).json({ message: 'Booking not found.' });
+  }
+
+  if (booking.status === 'cancelled') {
+    return res.status(400).json({ message: 'This booking is already cancelled.' });
+  }
+
+  // Calculate time until show
+  const showDate = new Date(booking.date);
+  // Parse showTime like "10:00 AM"
+  const timeParts = booking.showTime.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  if (timeParts) {
+    let hours = parseInt(timeParts[1]);
+    const minutes = parseInt(timeParts[2]);
+    const ampm = timeParts[3].toUpperCase();
+    if (ampm === 'PM' && hours !== 12) hours += 12;
+    if (ampm === 'AM' && hours === 12) hours = 0;
+    showDate.setHours(hours, minutes, 0, 0);
+  }
+
+  const now = new Date();
+  const hoursUntilShow = (showDate.getTime() - now.getTime()) / (1000 * 60 * 60);
+
+  // Determine refund percentage
+  let refundPercent = 0;
+  let refundTier = '';
+  if (hoursUntilShow > 24) {
+    refundPercent = 100;
+    refundTier = 'full';
+  } else if (hoursUntilShow >= 4) {
+    refundPercent = 50;
+    refundTier = 'partial';
+  } else {
+    refundPercent = 0;
+    refundTier = 'none';
+  }
+
+  const refundAmount = Math.round((booking.total * refundPercent) / 100);
+
+  // Update booking status
+  booking.status = 'cancelled';
+  booking.cancelledAt = new Date().toISOString();
+  booking.refundAmount = refundAmount;
+  booking.refundPercent = refundPercent;
+
+  // Invalidate corresponding ticket
+  const ticket = tickets.find(t => t.bookingId === bookingId);
+  if (ticket) {
+    ticket.status = 'cancelled';
+  }
+
+  // Credit refund to wallet
+  if (refundAmount > 0) {
+    const wallet = userWallets.find(w => w.userId == booking.userId);
+    if (wallet) {
+      wallet.balance += refundAmount;
+    } else {
+      userWallets.push({ userId: booking.userId, balance: refundAmount });
+    }
+  }
+
+  console.log(`Booking #${bookingId} cancelled. Refund: ₹${refundAmount} (${refundPercent}%)`);
+
+  res.json({
+    message: refundAmount > 0 
+      ? `Booking cancelled. ₹${refundAmount} (${refundPercent}%) has been refunded to your wallet.`
+      : 'Booking cancelled. No refund applicable as the showtime is less than 4 hours away.',
+    booking,
+    refund: {
+      amount: refundAmount,
+      percent: refundPercent,
+      tier: refundTier,
+      creditedTo: 'wallet'
+    }
+  });
+});
+
+
 const PORT = 8080;
 app.listen(PORT, () => {
   console.log(`Enhanced Mock server with analytics running on port ${PORT}`);
   console.log('Available endpoints:');
   console.log('POST /api/auth/register');
   console.log('POST /api/auth/login');
+  console.log('POST /api/auth/forgot-password');
+  console.log('POST /api/auth/verify-otp');
+  console.log('POST /api/auth/reset-password');
+  console.log('POST /api/bookings/cancel/:bookingId');
+  console.log('GET  /api/refund-policy');
   console.log('GET /api/movies');
   console.log('GET /api/movies/:id');
   console.log('GET /api/analytics/sentiment/:movieId');

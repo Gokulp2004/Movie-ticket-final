@@ -4522,3 +4522,1092 @@ body {
     font-size: 7px;
   }
 }
+
+/* ================================================
+   FORGOT PASSWORD STYLES
+   ================================================ */
+
+/* Forgot link on Login page */
+.fp-forgot-link-wrapper {
+  text-align: right;
+  margin-top: 8px;
+}
+
+.fp-forgot-link {
+  color: var(--primary-gold) !important;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  opacity: 0.85;
+}
+
+.fp-forgot-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* Forgot Password card overrides */
+.forgot-password-card {
+  max-width: 520px;
+}
+
+/* Progress bar */
+.fp-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  margin-bottom: 32px;
+  overflow: hidden;
+}
+
+.fp-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-gold), #f4e4bc);
+  border-radius: 2px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Step indicators */
+.fp-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 36px;
+}
+
+.fp-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.fp-step-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  border: 2px solid var(--border-color);
+  color: var(--text-secondary);
+  background: transparent;
+  transition: all 0.4s ease;
+}
+
+.fp-step.active .fp-step-circle {
+  border-color: var(--primary-gold);
+  color: var(--primary-black);
+  background: linear-gradient(135deg, var(--primary-gold), #f4e4bc);
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.35);
+}
+
+.fp-step.completed .fp-step-circle {
+  border-color: var(--success-green);
+  color: #fff;
+  background: var(--success-green);
+}
+
+.fp-step-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.fp-step.active .fp-step-label {
+  color: var(--primary-gold);
+}
+
+.fp-step.completed .fp-step-label {
+  color: var(--success-green);
+}
+
+.fp-step-connector {
+  width: 48px;
+  height: 2px;
+  background: var(--border-color);
+  margin: 0 8px;
+  margin-bottom: 24px;
+}
+
+/* Icon wrapper */
+.fp-icon-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.fp-icon {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  background: rgba(212, 175, 55, 0.1);
+  border-radius: 50%;
+  border: 2px solid rgba(212, 175, 55, 0.2);
+}
+
+/* Alert messages */
+.fp-alert {
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: fpSlideIn 0.3s ease;
+}
+
+@keyframes fpSlideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fp-alert-error {
+  background: rgba(229, 9, 20, 0.12);
+  border: 1px solid rgba(229, 9, 20, 0.3);
+  color: #ff6b6b;
+}
+
+.fp-alert-error::before {
+  content: '⚠';
+}
+
+.fp-alert-success {
+  background: rgba(0, 212, 170, 0.1);
+  border: 1px solid rgba(0, 212, 170, 0.3);
+  color: var(--success-green);
+}
+
+.fp-alert-success::before {
+  content: '✓';
+}
+
+/* OTP input grid */
+.fp-otp-container {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.fp-otp-input {
+  width: 52px;
+  height: 60px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  transition: all 0.3s ease;
+  caret-color: var(--primary-gold);
+}
+
+.fp-otp-input:focus {
+  outline: none;
+  border-color: var(--primary-gold);
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.fp-otp-input.filled {
+  border-color: var(--primary-gold);
+  background: rgba(212, 175, 55, 0.08);
+}
+
+/* OTP Timer */
+.fp-otp-timer {
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.fp-timer-text {
+  color: var(--text-secondary);
+}
+
+.fp-timer-value {
+  color: var(--primary-gold);
+  font-family: 'Courier New', monospace;
+  font-size: 16px;
+}
+
+.fp-timer-expired {
+  color: var(--primary-red);
+  font-weight: 600;
+}
+
+/* Resend button */
+.fp-resend-btn {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  background: transparent;
+  border: none;
+  color: var(--primary-gold);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.fp-resend-btn:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.fp-resend-btn:disabled {
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+/* Demo OTP banner */
+.fp-demo-otp {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.08), rgba(212, 175, 55, 0.04));
+  border: 1px dashed rgba(212, 175, 55, 0.35);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.fp-demo-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.fp-demo-code {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--primary-gold);
+  letter-spacing: 6px;
+  font-family: 'Courier New', monospace;
+  display: block;
+  margin: 8px 0;
+}
+
+.fp-demo-note {
+  font-size: 11px;
+  color: var(--text-secondary);
+  opacity: 0.7;
+  display: block;
+}
+
+/* Password strength */
+.fp-password-strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.fp-strength-bar {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.fp-strength-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: all 0.4s ease;
+}
+
+.fp-strength-fill.weak { background: var(--primary-red); }
+.fp-strength-fill.medium { background: var(--warning-yellow); }
+.fp-strength-fill.strong { background: var(--success-green); }
+
+.fp-strength-label {
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 52px;
+  text-align: right;
+  color: var(--text-secondary);
+}
+
+/* Password match indicator */
+.fp-match-indicator {
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 8px;
+  transition: all 0.3s ease;
+}
+
+.fp-match-indicator.match { color: var(--success-green); }
+.fp-match-indicator.no-match { color: var(--primary-red); }
+
+/* Loading spinner */
+.fp-btn-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.fp-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  border-top-color: var(--primary-black);
+  border-radius: 50%;
+  animation: fpSpin 0.6s linear infinite;
+}
+
+@keyframes fpSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Footer */
+.fp-footer {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.fp-back-link {
+  background: none;
+  border: none;
+  color: var(--primary-gold);
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.fp-back-link:hover {
+  text-decoration: underline;
+}
+
+/* Success screen */
+.fp-success-screen {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.fp-success-icon-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.fp-success-checkmark {
+  width: 80px;
+  height: 80px;
+}
+
+.fp-success-checkmark svg {
+  width: 100%;
+  height: 100%;
+}
+
+.fp-checkmark-circle {
+  stroke: var(--success-green);
+  stroke-width: 2;
+  stroke-dasharray: 157;
+  stroke-dashoffset: 0;
+  animation: fpCircle 0.6s ease-in-out;
+}
+
+.fp-checkmark-check {
+  stroke: var(--success-green);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 0;
+  animation: fpCheck 0.4s 0.4s ease-in-out both;
+}
+
+@keyframes fpCircle {
+  from { stroke-dashoffset: 157; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes fpCheck {
+  from { stroke-dashoffset: 48; }
+  to { stroke-dashoffset: 0; }
+}
+
+
+/* ================================================
+   TICKET CANCELLATION & REFUND POLICY STYLES
+   ================================================ */
+
+/* Bookings header with refund policy button */
+.bookings-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.refund-policy-btn {
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  color: var(--primary-gold);
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.refund-policy-btn:hover {
+  background: rgba(212, 175, 55, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Refund Policy Panel */
+.refund-policy-panel {
+  background: rgba(26, 26, 26, 0.95);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 24px;
+  animation: fpSlideIn 0.3s ease;
+}
+
+.refund-policy-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.refund-policy-header h4 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary-gold);
+}
+
+.refund-policy-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.refund-policy-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.refund-policy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.refund-policy-card {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  border: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.refund-policy-card:hover {
+  transform: translateY(-2px);
+}
+
+.refund-tier-1 {
+  border-top: 3px solid var(--success-green);
+}
+
+.refund-tier-2 {
+  border-top: 3px solid var(--warning-yellow);
+}
+
+.refund-tier-3 {
+  border-top: 3px solid var(--primary-red);
+}
+
+.refund-percent-badge {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.refund-tier-1 .refund-percent-badge { color: var(--success-green); }
+.refund-tier-2 .refund-percent-badge { color: var(--warning-yellow); }
+.refund-tier-3 .refund-percent-badge { color: var(--primary-red); }
+
+.refund-policy-window {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.refund-policy-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.refund-policy-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: rgba(212, 175, 55, 0.05);
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+
+/* Cancel button on booking card */
+.btn-cancel-booking {
+  background: rgba(229, 9, 20, 0.1);
+  border: 1px solid rgba(229, 9, 20, 0.3);
+  color: #ff6b6b;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-cancel-booking:hover {
+  background: rgba(229, 9, 20, 0.2);
+  border-color: rgba(229, 9, 20, 0.5);
+  transform: translateY(-1px);
+}
+
+/* Cancelled booking state */
+.booking-cancelled {
+  opacity: 0.65;
+  position: relative;
+}
+
+.booking-cancelled::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.booking-status.cancelled {
+  background: rgba(229, 9, 20, 0.15);
+  color: #ff6b6b;
+  border: 1px solid rgba(229, 9, 20, 0.3);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.booking-refund-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.refund-credited {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--success-green);
+  background: rgba(0, 212, 170, 0.08);
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.refund-none {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.cancelled-stat {
+  color: #ff6b6b !important;
+}
+
+/* ====== Cancel Modal ====== */
+.cancel-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cancel-modal {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 36px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modalSlideUp 0.3s ease;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes modalSlideUp {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.cancel-modal-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.cancel-warning-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.cancel-modal-header h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+}
+
+.cancel-modal-header p {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* Booking preview in modal */
+.cancel-booking-preview {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.cancel-preview-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.cancel-preview-row:last-child {
+  border-bottom: none;
+}
+
+.cancel-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.cancel-value {
+  font-size: 13px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.cancel-total-row {
+  padding-top: 12px;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.cancel-total-row .cancel-value {
+  color: var(--primary-gold);
+  font-size: 16px;
+}
+
+/* Refund estimate */
+.cancel-refund-estimate {
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.refund-estimate-full {
+  background: rgba(0, 212, 170, 0.08);
+  border: 1px solid rgba(0, 212, 170, 0.25);
+}
+
+.refund-estimate-partial {
+  background: rgba(255, 184, 0, 0.08);
+  border: 1px solid rgba(255, 184, 0, 0.25);
+}
+
+.refund-estimate-none {
+  background: rgba(229, 9, 20, 0.08);
+  border: 1px solid rgba(229, 9, 20, 0.25);
+}
+
+.refund-estimate-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.refund-estimate-icon {
+  font-size: 20px;
+}
+
+.refund-estimate-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.refund-estimate-full .refund-estimate-title { color: var(--success-green); }
+.refund-estimate-partial .refund-estimate-title { color: var(--warning-yellow); }
+.refund-estimate-none .refund-estimate-title { color: #ff6b6b; }
+
+.refund-estimate-amount {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.refund-estimate-percent {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-left: 4px;
+}
+
+.refund-estimate-reason {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Modal actions */
+.cancel-modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.cancel-modal-actions .btn-outline {
+  flex: 1;
+}
+
+.btn-confirm-cancel {
+  flex: 1;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, #e50914, #ff4444);
+  color: #fff;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-confirm-cancel:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(229, 9, 20, 0.35);
+}
+
+.btn-confirm-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Cancel result */
+.cancel-result {
+  text-align: center;
+  padding: 16px 0;
+}
+
+.cancel-result-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.cancel-result-icon.success {
+  background: rgba(0, 212, 170, 0.1);
+  border: 2px solid var(--success-green);
+  color: var(--success-green);
+}
+
+.cancel-result-icon.error {
+  background: rgba(229, 9, 20, 0.1);
+  border: 2px solid var(--primary-red);
+  color: var(--primary-red);
+}
+
+.cancel-result h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.cancel-result-msg {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+.cancel-refund-summary {
+  background: rgba(0, 212, 170, 0.08);
+  border: 1px solid rgba(0, 212, 170, 0.2);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.refund-summary-amount {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--success-green);
+}
+
+.refund-summary-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* Responsive for refund policy and modal */
+@media (max-width: 768px) {
+  .refund-policy-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .cancel-modal {
+    padding: 24px;
+    width: 95%;
+  }
+  
+  .cancel-modal-actions {
+    flex-direction: column;
+  }
+  
+  .fp-otp-input {
+    width: 44px;
+    height: 52px;
+    font-size: 20px;
+  }
+  
+  .fp-steps {
+    gap: 0;
+  }
+  
+  .fp-step-connector {
+    width: 28px;
+  }
+  
+  .bookings-header-row {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+}
+
+
+/* ================================================
+   SEAT AVAILABILITY & SOLD OUT STYLES
+   ================================================ */
+
+/* Seat availability status bar */
+.seat-availability-status {
+  margin-bottom: 24px;
+}
+
+.seats-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  background: rgba(212, 175, 55, 0.05);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.loading-spinner.small {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+}
+
+/* Seats available info */
+.seats-available-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  background: rgba(0, 212, 170, 0.06);
+  border: 1px solid rgba(0, 212, 170, 0.2);
+  border-radius: 12px;
+}
+
+.seats-count-badge {
+  background: linear-gradient(135deg, var(--success-green), #00b894);
+  color: #000;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 6px 14px;
+  border-radius: 8px;
+  letter-spacing: 0.5px;
+}
+
+.seats-available-text {
+  color: var(--success-green);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* No Tickets Available Banner */
+.no-tickets-banner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 28px 32px;
+  background: linear-gradient(135deg, rgba(229, 9, 20, 0.08), rgba(229, 9, 20, 0.04));
+  border: 1px solid rgba(229, 9, 20, 0.25);
+  border-radius: 16px;
+  animation: fpSlideIn 0.4s ease;
+}
+
+.no-tickets-icon {
+  font-size: 48px;
+  flex-shrink: 0;
+  animation: noTicketsPulse 2s ease-in-out infinite;
+}
+
+@keyframes noTicketsPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.no-tickets-content h3 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ff6b6b;
+  margin-bottom: 6px;
+}
+
+.no-tickets-content p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Seat map when all full */
+.seat-map.seats-all-full {
+  opacity: 0.4;
+  pointer-events: none;
+  filter: grayscale(0.5);
+}
+
+/* Sold out overlay on seat selection section */
+.seat-selection {
+  position: relative;
+}
+
+.sold-out-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.sold-out-stamp {
+  display: inline-block;
+  font-size: 4rem;
+  font-weight: 900;
+  color: rgba(229, 9, 20, 0.7);
+  border: 6px solid rgba(229, 9, 20, 0.7);
+  border-radius: 16px;
+  padding: 12px 40px;
+  text-transform: uppercase;
+  letter-spacing: 8px;
+  animation: stampIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: scale(2.5) rotate(-12deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.9) rotate(-12deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-12deg);
+  }
+}
+
+/* Responsive sold-out */
+@media (max-width: 768px) {
+  .no-tickets-banner {
+    flex-direction: column;
+    text-align: center;
+    padding: 24px 20px;
+  }
+
+  .sold-out-stamp {
+    font-size: 2.5rem;
+    padding: 8px 24px;
+    letter-spacing: 4px;
+    border-width: 4px;
+  }
+}
+

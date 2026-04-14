@@ -18,6 +18,8 @@ const TheaterDetails = () => {
   const [food, setFood] = useState([]);
   const [numberOfPeople, setNumberOfPeople] = useState(1);
   const [movieDetails, setMovieDetails] = useState(null);
+  const [bookedSeatIds, setBookedSeatIds] = useState([]);
+  const [loadingSeats, setLoadingSeats] = useState(false);
 
   useEffect(() => {
     if (!theater) {
@@ -30,6 +32,13 @@ const TheaterDetails = () => {
       fetchAdditionalMovieDetails();
     }
   }, [theater, movie, movieId, movieDetails]);
+
+  // Fetch booked seats whenever showtime changes
+  useEffect(() => {
+    if (showTime && movie && theater) {
+      fetchBookedSeats();
+    }
+  }, [showTime, movie, theater]);
 
   const fetchTheaterDetails = async () => {
     // Mock theater data - in real app, this would be an API call
@@ -86,6 +95,24 @@ const TheaterDetails = () => {
     }
   };
 
+  const fetchBookedSeats = async () => {
+    setLoadingSeats(true);
+    try {
+      const theaterName = encodeURIComponent(theater.name);
+      const showTimeEncoded = encodeURIComponent(showTime);
+      const mid = movie.movieId || movieId;
+      const response = await axios.get(
+        `http://localhost:8080/api/seats/status/${mid}/${theaterName}/${showTimeEncoded}`
+      );
+      setBookedSeatIds(response.data.bookedSeats || []);
+    } catch (error) {
+      console.error('Error fetching booked seats:', error);
+      setBookedSeatIds([]);
+    } finally {
+      setLoadingSeats(false);
+    }
+  };
+
   const theaterLayouts = {
     1: { rows: 8, seatsPerRow: [8, 10, 12, 12, 12, 10, 8, 6] },
     2: { rows: 7, seatsPerRow: [10, 12, 14, 14, 12, 10, 8] },
@@ -96,19 +123,22 @@ const TheaterDetails = () => {
 
   const currentLayout = theaterLayouts[theaterId] || theaterLayouts[1];
 
+  // Calculate total seat count for this theater
+  const totalSeatCount = currentLayout.seatsPerRow.reduce((sum, count) => sum + count, 0);
+
   const generateSeats = () => {
     const seats = [];
-    const bookedSeats = ['A3', 'A4', 'B5', 'B6', 'C7', 'C8', 'D9', 'D10'];
     
     for (let row = 0; row < currentLayout.rows; row++) {
       for (let seat = 0; seat < currentLayout.seatsPerRow[row]; seat++) {
         const seatId = `${String.fromCharCode(65 + row)}${seat + 1}`;
+        const isBooked = bookedSeatIds.includes(seatId);
         seats.push({
           id: seatId,
           row: String.fromCharCode(65 + row),
           number: seat + 1,
-          isBooked: bookedSeats.includes(seatId),
-          isAvailable: !bookedSeats.includes(seatId)
+          isBooked,
+          isAvailable: !isBooked
         });
       }
     }
@@ -119,7 +149,12 @@ const TheaterDetails = () => {
 
   useEffect(() => {
     setSeats(generateSeats());
-  }, [theaterId]);
+    setSelectedSeats([]); // Reset selection when booked seats change
+  }, [theaterId, bookedSeatIds]);
+
+  // Check if all seats are booked
+  const availableSeatsCount = seats.filter(s => !s.isBooked).length;
+  const allSeatsFull = showTime && seats.length > 0 && availableSeatsCount === 0;
 
   const handleSeatClick = (seat) => {
     if (seat.isBooked) return;
@@ -293,7 +328,7 @@ const TheaterDetails = () => {
           {['10:00 AM', '1:30 PM', '4:30 PM', '7:30 PM', '10:30 PM'].map(time => (
             <button
               key={time}
-              onClick={() => setShowTime(time)}
+              onClick={() => { setShowTime(time); setSelectedSeats([]); }}
               className={`showtime-btn ${showTime === time ? 'active' : ''}`}
             >
               {time}
@@ -301,6 +336,39 @@ const TheaterDetails = () => {
           ))}
         </div>
       </div>
+
+      {/* Seat Availability Status */}
+      {showTime && (
+        <div className="seat-availability-status">
+          {loadingSeats ? (
+            <div className="seats-loading">
+              <div className="loading-spinner small"></div>
+              <span>{language === 'EN' ? 'Checking seat availability...' : 'सीट उपलब्धता की जाँच...'}</span>
+            </div>
+          ) : allSeatsFull ? (
+            <div className="no-tickets-banner">
+              <div className="no-tickets-icon">🚫</div>
+              <div className="no-tickets-content">
+                <h3>{language === 'EN' ? 'No Tickets Available' : 'कोई टिकट उपलब्ध नहीं'}</h3>
+                <p>
+                  {language === 'EN' 
+                    ? `All ${totalSeatCount} seats are booked for the ${showTime} show. Please try a different showtime or check back later.`
+                    : `${showTime} शो के लिए सभी ${totalSeatCount} सीटें बुक हो चुकी हैं। कृपया दूसरा समय चुनें।`}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="seats-available-info">
+              <span className="seats-count-badge">
+                {availableSeatsCount} / {totalSeatCount}
+              </span>
+              <span className="seats-available-text">
+                {language === 'EN' ? 'seats available' : 'सीटें उपलब्ध'}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="seat-selection">
         <h3>{language === 'EN' ? 'Select Seats' : 'सीटें चुनें'}</h3>
@@ -320,7 +388,7 @@ const TheaterDetails = () => {
           <div className="screen">{language === 'EN' ? 'SCREEN' : 'स्क्रीन'}</div>
         </div>
         
-        <div className="seat-map">
+        <div className={`seat-map ${allSeatsFull ? 'seats-all-full' : ''}`}>
           {Array.from({ length: currentLayout.rows }, (_, rowIndex) => (
             <div key={rowIndex} className="seat-row">
               <span className="row-label">{String.fromCharCode(65 + rowIndex)}</span>
@@ -333,7 +401,7 @@ const TheaterDetails = () => {
                     className={`seat ${seat.isBooked ? 'booked' : ''} ${
                       selectedSeats.find(s => s.id === seat.id) ? 'selected' : ''
                     }`}
-                    disabled={seat.isBooked}
+                    disabled={seat.isBooked || allSeatsFull}
                   >
                     {seat.number}
                   </button>
@@ -342,90 +410,102 @@ const TheaterDetails = () => {
             </div>
           ))}
         </div>
+
+        {allSeatsFull && (
+          <div className="sold-out-overlay">
+            <span className="sold-out-stamp">
+              {language === 'EN' ? 'SOLD OUT' : 'बिक चुका'}
+            </span>
+          </div>
+        )}
       </div>
 
-      <div className="food-section">
-        <h3>{language === 'EN' ? 'Add Food & Drinks' : 'खाना और पेय पदार्थ जोड़ें'}</h3>
-        <div className="food-options">
-          {foodOptions.map(item => (
-            <label key={item.id} className="food-item">
+      {!allSeatsFull && (
+        <>
+          <div className="food-section">
+            <h3>{language === 'EN' ? 'Add Food & Drinks' : 'खाना और पेय पदार्थ जोड़ें'}</h3>
+            <div className="food-options">
+              {foodOptions.map(item => (
+                <label key={item.id} className="food-item">
+                  <input
+                    type="checkbox"
+                    checked={food.some(f => f.id === item.id)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setFood([...food, item]);
+                      } else {
+                        setFood(food.filter(f => f.id !== item.id));
+                      }
+                    }}
+                  />
+                  <span>{item.name} - ₹{item.price}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="parking-section">
+            <label className="parking-option">
               <input
                 type="checkbox"
-                checked={food.some(f => f.id === item.id)}
-                onChange={(e) => {
-                  if (e.target.checked) {
-                    setFood([...food, item]);
-                  } else {
-                    setFood(food.filter(f => f.id !== item.id));
-                  }
-                }}
+                checked={parking}
+                onChange={(e) => setParking(e.target.checked)}
               />
-              <span>{item.name} - ₹{item.price}</span>
+              <span>{language === 'EN' ? 'Add Parking' : 'पार्किंग जोड़ें'}</span>
             </label>
-          ))}
-        </div>
-      </div>
-
-      <div className="parking-section">
-        <label className="parking-option">
-          <input
-            type="checkbox"
-            checked={parking}
-            onChange={(e) => setParking(e.target.checked)}
-          />
-          <span>{language === 'EN' ? 'Add Parking' : 'पार्किंग जोड़ें'}</span>
-        </label>
-      </div>
-
-      <div className="booking-summary">
-        <h3>{language === 'EN' ? 'Booking Summary' : 'बुकिंग सारांश'}</h3>
-        <div className="summary-item">
-          <span>{language === 'EN' ? 'Movie' : 'फिल्म'}:</span>
-          <span>{movie.title}</span>
-        </div>
-        <div className="summary-item">
-          <span>{language === 'EN' ? 'Theater' : 'थिएटर'}:</span>
-          <span>{theater.name}</span>
-        </div>
-        <div className="summary-item">
-          <span>{language === 'EN' ? 'Show Time' : 'शो समय'}:</span>
-          <span>{showTime}</span>
-        </div>
-        <div className="summary-item">
-          <span>{language === 'EN' ? 'Seats' : 'सीटें'}:</span>
-          <span>{selectedSeats.map(s => s.id).join(', ')}</span>
-        </div>
-        <div className="summary-item">
-          <span>{language === 'EN' ? 'Tickets' : 'टिकट'}:</span>
-          <span>₹{movie.price} × {selectedSeats.length}</span>
-        </div>
-        {food.length > 0 && (
-          <div className="summary-item">
-            <span>{language === 'EN' ? 'Food' : 'खाना'}:</span>
-            <span>₹{food.reduce((sum, item) => sum + item.price, 0)}</span>
           </div>
-        )}
-        {parking && (
-          <div className="summary-item">
-            <span>{language === 'EN' ? 'Parking' : 'पार्किंग'}:</span>
-            <span>₹50</span>
-          </div>
-        )}
-        <div className="summary-total">
-          <span>{language === 'EN' ? 'Total' : 'कुल'}:</span>
-          <span>₹{calculateTotal()}</span>
-        </div>
-      </div>
 
-      <div className="booking-actions">
-        <button 
-          onClick={handleBooking}
-          className="book-btn"
-          disabled={!showTime || selectedSeats.length === 0}
-        >
-          {language === 'EN' ? 'Confirm Booking' : 'बुकिंग की पुष्टि करें'}
-        </button>
-      </div>
+          <div className="booking-summary">
+            <h3>{language === 'EN' ? 'Booking Summary' : 'बुकिंग सारांश'}</h3>
+            <div className="summary-item">
+              <span>{language === 'EN' ? 'Movie' : 'फिल्म'}:</span>
+              <span>{movie.title}</span>
+            </div>
+            <div className="summary-item">
+              <span>{language === 'EN' ? 'Theater' : 'थिएटर'}:</span>
+              <span>{theater.name}</span>
+            </div>
+            <div className="summary-item">
+              <span>{language === 'EN' ? 'Show Time' : 'शो समय'}:</span>
+              <span>{showTime}</span>
+            </div>
+            <div className="summary-item">
+              <span>{language === 'EN' ? 'Seats' : 'सीटें'}:</span>
+              <span>{selectedSeats.map(s => s.id).join(', ')}</span>
+            </div>
+            <div className="summary-item">
+              <span>{language === 'EN' ? 'Tickets' : 'टिकट'}:</span>
+              <span>₹{movie.price} × {selectedSeats.length}</span>
+            </div>
+            {food.length > 0 && (
+              <div className="summary-item">
+                <span>{language === 'EN' ? 'Food' : 'खाना'}:</span>
+                <span>₹{food.reduce((sum, item) => sum + item.price, 0)}</span>
+              </div>
+            )}
+            {parking && (
+              <div className="summary-item">
+                <span>{language === 'EN' ? 'Parking' : 'पार्किंग'}:</span>
+                <span>₹50</span>
+              </div>
+            )}
+            <div className="summary-total">
+              <span>{language === 'EN' ? 'Total' : 'कुल'}:</span>
+              <span>₹{calculateTotal()}</span>
+            </div>
+          </div>
+
+          <div className="booking-actions">
+            <button 
+              onClick={handleBooking}
+              className="book-btn"
+              disabled={!showTime || selectedSeats.length === 0}
+            >
+              {language === 'EN' ? 'Confirm Booking' : 'बुकिंग की पुष्टि करें'}
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 };

@@ -17,6 +17,7 @@ import TheaterDetails from './components/TheaterDetails';
 import Profile from './components/Profile';
 import TicketView from './components/TicketView';
 import TicketChecker from './components/TicketChecker';
+import ForgotPassword from './components/ForgotPassword';
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
             <Route path="/" element={<MovieList />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/simple-login" element={<SimpleLogin />} />
             <Route path="/simple-register" element={<SimpleRegister />} />
             <Route path="/movies" element={<MovieList />} />

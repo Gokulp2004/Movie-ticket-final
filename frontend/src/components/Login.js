@@ -74,6 +74,11 @@ const Login = () => {
               placeholder="Enter your password"
               required
             />
+            <div className="fp-forgot-link-wrapper">
+              <Link to="/forgot-password" className="fp-forgot-link">
+                Forgot Password?
+              </Link>
+            </div>
           </div>
 
           {error && <div className="alert alert-error">{error}</div>}
